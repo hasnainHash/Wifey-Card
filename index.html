@@ -362,6 +362,8 @@
       });
     }
 
+let lastValidCredits = null;
+
     async function loadCredits() {
       if (!SHEET_CSV_URL) {
         renderCard(FALLBACK_CREDITS, "Sample Data");
@@ -373,11 +375,12 @@
         const res = await fetch(`${SHEET_CSV_URL}${sep}_t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("Network response not ok");
         const csvText = await res.text();
-        const parsed = parseCSV(csvText);
-        if (parsed.length === 0) throw new Error("No rows found");
+        const parsed = parseCSV(csvText).filter((item) => item.title && !Number.isNaN(item.amount));
+        if (parsed.length === 0) throw new Error("No valid rows found");
+        lastValidCredits = parsed;
         renderCard(parsed, "Live Sheet");
       } catch (err) {
-        renderCard(FALLBACK_CREDITS, "Offline Fallback");
+        renderCard(lastValidCredits || FALLBACK_CREDITS, lastValidCredits ? "Cached Live" : "Offline Fallback");
       }
     }
 
