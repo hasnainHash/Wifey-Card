@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wifey Exclusive Credit Card</title>
+  <meta property="og:title" content="Wifey Exclusive Credit Card" />
+  <meta property="og:description" content="Live credit balance & rewards log." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card-start: #1c1f26;
+      --card-end: #2b2620;
+      --gold: #e5c17b;
+      --gold-soft: rgba(229, 193, 123, 0.16);
+      --text: #f7f7f9;
+      --muted: #a2a8b4;
+      --panel: #161920;
+      --border: rgba(255, 255, 255, 0.08);
+      --positive: #5ad29b;
+      --negative: #f28b82;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1d212b 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px 48px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .credit-card {
+      position: relative;
+      border-radius: 22px;
+      padding: 24px;
+      background: linear-gradient(135deg, var(--card-start) 0%, var(--card-end) 100%);
+      border: 1px solid rgba(229, 193, 123, 0.35);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .credit-card::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -60px;
+      top: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(229, 193, 123, 0.22), transparent 70%);
+      pointer-events: none;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      font-size: 0.85rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .tier-badge {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(229, 193, 123, 0.3);
+      font-weight: 600;
+    }
+
+    .chip {
+      width: 44px;
+      height: 32px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #f0d79c, #b88b3d);
+      margin-bottom: 18px;
+      opacity: 0.92;
+    }
+
+    .balance-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .balance-amount {
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .card-number {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1rem;
+      letter-spacing: 0.18em;
+      color: rgba(255, 255, 255, 0.86);
+      margin-bottom: 18px;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 0.82rem;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .meta-value {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .history-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .history-header h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .updated-at {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .tx-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .tx-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .tx-date {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .tx-amount {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--positive);
+    }
+
+    .tx-amount.negative {
+      color: var(--negative);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="credit-card" aria-label="Digital Credit Card">
+      <div class="card-top">
+        <span class="brand" id="cardBrand">WIFEY RESERVE</span>
+        <span class="tier-badge" id="cardTier">VIP SPOUSE</span>
+      </div>
+      <div class="chip" aria-hidden="true"></div>
+      <div class="balance-label">Available Credits</div>
+      <div class="balance-amount" id="balanceDisplay">$0.00</div>
+      <div class="card-number" id="cardNumber">•••• •••• •••• 2026</div>
+      <div class="card-bottom">
+        <div>
+          <span class="meta-label">Cardholder</span>
+          <span class="meta-value" id="holderName">Neenu</span>
+        </div>
+        <div style="text-align: right;">
+          <span class="meta-label">Status</span>
+          <span class="meta-value" id="cardStatus">Active</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="history-panel" aria-label="Credit Activity">
+      <div class="history-header">
+        <h2>Credit History</h2>
+        <span class="updated-at" id="lastUpdated">Syncing...</span>
+      </div>
+      <ul class="tx-list" id="txList"></ul>
+    </section>
+  </main>
+
+  <script>
+    // Paste your published Google Sheet CSV URL inside the quotes below:
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSH5dAk2crjsIyzEfTa9nDC-AKYC-T3IINiuSe2Xh-0Jrr8ZA391krC_C46H3Kg9qh3Wisp-1aARjQs/pub?output=csv";
+
+    const CARD_META = {
+      brand: "WIFEY RESERVE",
+      tier: "VIP",
+      holder: "Neenu",
+      lastFour: "2026",
+      status: "ACTIVE",
+      currency: "$"
+    };
+
+    const FALLBACK_CREDITS = [
+      { title: "Starting Welcome Credit", date: "Nov 30, 2026", amount: 100 }
+    ];
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          row.push(field.trim());
+          field = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(field.trim());
+          if (row.some((cell) => cell !== "")) rows.push(row);
+          row = [];
+          field = "";
+        } else {
+          field += ch;
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        if (row.some((cell) => cell !== "")) rows.push(row);
+      }
+
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map((h) => h.toLowerCase());
+      const titleIdx = headers.indexOf("title");
+      const dateIdx = headers.indexOf("date");
+      const amountIdx = headers.indexOf("amount");
+
+      return rows.slice(1).map((r) => ({
+        title: (titleIdx >= 0 ? r[titleIdx] : r[0]) || "Credit Added",
+        date: (dateIdx >= 0 ? r[dateIdx] : r[1]) || "",
+        amount: Number(String(amountIdx >= 0 ? r[amountIdx] : r[2] || "0").replace(/[^0-9.-]+/g, "")) || 0
+      }));
+    }
+
+    function formatMoney(num, currency = "$") {
+      const sign = num < 0 ? "-" : "";
+      return `${sign}${currency}${Math.abs(num).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })}`;
+    }
+
+    function renderCard(credits, sourceLabel = "Live") {
+      const total = credits.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+      document.getElementById("cardBrand").textContent = CARD_META.brand;
+      document.getElementById("cardTier").textContent = CARD_META.tier;
+      document.getElementById("balanceDisplay").textContent = formatMoney(total, CARD_META.currency);
+      document.getElementById("cardNumber").textContent = `•••• •••• •••• ${CARD_META.lastFour}`;
+      document.getElementById("holderName").textContent = CARD_META.holder;
+      document.getElementById("cardStatus").textContent = CARD_META.status;
+      document.getElementById("lastUpdated").textContent = sourceLabel;
+
+      const listEl = document.getElementById("txList");
+      listEl.innerHTML = "";
+
+      [...credits].reverse().forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "tx-item";
+
+        const left = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "tx-title";
+        title.textContent = item.title;
+
+        const date = document.createElement("div");
+        date.className = "tx-date";
+        date.textContent = item.date;
+
+        left.appendChild(title);
+        left.appendChild(date);
+
+        const amt = document.createElement("div");
+        const isNeg = Number(item.amount) < 0;
+        amt.className = `tx-amount${isNeg ? " negative" : ""}`;
+        const prefix = isNeg ? "-" : "+";
+        amt.textContent = `${prefix}${CARD_META.currency}${Math.abs(Number(item.amount)).toFixed(2)}`;
+
+        li.appendChild(left);
+        li.appendChild(amt);
+        listEl.appendChild(li);
+      });
+    }
+
+    async function loadCredits() {
+      if (!SHEET_CSV_URL) {
+        renderCard(FALLBACK_CREDITS, "Sample Data");
+        return;
+      }
+
+      try {
+        const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${SHEET_CSV_URL}${sep}_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Network response not ok");
+        const csvText = await res.text();
+        const parsed = parseCSV(csvText);
+        if (parsed.length === 0) throw new Error("No rows found");
+        renderCard(parsed, "Live Sheet");
+      } catch (err) {
+        renderCard(FALLBACK_CREDITS, "Offline Fallback");
+      }
+    }
+
+    loadCredits();
+  </script>
+</body>
+</html>
